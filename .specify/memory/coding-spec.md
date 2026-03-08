@@ -1,5 +1,9 @@
 # 代码规范
 
+> 本文档定义了 Web Analytics 项目的代码编写标准，所有开发人员必须遵循。
+
+---
+
 ## 1. 通用规范
 
 ### 1.1 命名规范
@@ -137,6 +141,8 @@ function authenticateUser(credentials: Credentials) {}
 function getUserById(userId: string): Promise<User> {}
 ```
 
+---
+
 ## 2. TypeScript 规范
 
 ### 2.1 类型定义
@@ -230,6 +236,8 @@ if (data) {
   console.log((data as User).name);
 }
 ```
+
+---
 
 ## 3. React 规范
 
@@ -389,6 +397,8 @@ function UserCard({ user }: UserCardProps) {
 }
 ```
 
+---
+
 ## 4. 错误处理
 
 ### 4.1 错误处理原则
@@ -442,6 +452,8 @@ class NotFoundError extends Error {
 // ❌ 不好的错误类型
 throw new Error('Something went wrong'); // 错误信息不够具体
 ```
+
+---
 
 ## 5. 性能优化
 
@@ -526,6 +538,8 @@ function UserList({ users }: UserListProps) {
 }
 ```
 
+---
+
 ## 6. 安全规范
 
 ### 6.1 安全原则
@@ -588,6 +602,8 @@ function authenticateUser(credentials: Credentials): Promise<AuthResult> {
   }
 }
 ```
+
+---
 
 ## 7. 代码审查清单
 

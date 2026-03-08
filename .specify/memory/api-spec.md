@@ -1,5 +1,9 @@
 # API 规范
 
+> 本文档定义了 Web Analytics 项目的 API 设计标准，所有 API 开发必须遵循。
+
+---
+
 ## 1. RESTful API 设计原则
 
 ### 1.1 URL 设计
@@ -117,6 +121,8 @@ DELETE /api/users/{id}
 
 响应：204 No Content
 ```
+
+---
 
 ## 2. 请求和响应格式
 
@@ -243,178 +249,37 @@ GET /api/users?pageNumber=1&pageSize=10&sortBy=name&sortOrder=asc
 }
 ```
 
+---
+
 ## 3. 状态码使用
 
 ### 3.1 成功状态码
 
-#### 200 OK
-- 请求成功
-- 返回请求的数据
-
-```
-GET /api/users/{id}
-响应：200 OK
-{
-  "data": {
-    "id": "123",
-    "name": "John Doe"
-  }
-}
-```
-
-#### 201 Created
-- 资源创建成功
-- 返回新创建的资源
-
-```
-POST /api/users
-响应：201 Created
-{
-  "data": {
-    "id": "123",
-    "name": "John Doe"
-  }
-}
-```
-
-#### 204 No Content
-- 请求成功
-- 不返回内容
-
-```
-DELETE /api/users/{id}
-响应：204 No Content
-```
+| 状态码 | 描述 | 使用场景 |
+|--------|------|----------|
+| 200 OK | 请求成功 | GET、PUT、PATCH |
+| 201 Created | 资源创建成功 | POST |
+| 204 No Content | 请求成功无内容 | DELETE |
 
 ### 3.2 客户端错误状态码
 
-#### 400 Bad Request
-- 请求格式错误
-- 参数验证失败
-
-```
-POST /api/users
-请求体：{}
-响应：400 Bad Request
-{
-  "error": {
-    "code": "VALIDATION_ERROR",
-    "message": "请求参数验证失败",
-    "details": {
-      "name": "名称不能为空",
-      "email": "邮箱不能为空"
-    }
-  }
-}
-```
-
-#### 401 Unauthorized
-- 未认证
-- Token 无效或过期
-
-```
-GET /api/users
-响应：401 Unauthorized
-{
-  "error": {
-    "code": "UNAUTHORIZED",
-    "message": "未认证，请先登录"
-  }
-}
-```
-
-#### 403 Forbidden
-- 已认证但无权限
-- 资源访问被拒绝
-
-```
-DELETE /api/users/{id}
-响应：403 Forbidden
-{
-  "error": {
-    "code": "FORBIDDEN",
-    "message": "没有权限删除此用户"
-  }
-}
-```
-
-#### 404 Not Found
-- 资源不存在
-
-```
-GET /api/users/{id}
-响应：404 Not Found
-{
-  "error": {
-    "code": "NOT_FOUND",
-    "message": "用户不存在"
-  }
-}
-```
-
-#### 409 Conflict
-- 资源冲突
-- 重复创建
-
-```
-POST /api/users
-请求体：{"email": "existing@example.com"}
-响应：409 Conflict
-{
-  "error": {
-    "code": "CONFLICT",
-    "message": "邮箱已被使用"
-  }
-}
-```
-
-#### 422 Unprocessable Entity
-- 请求格式正确但语义错误
-- 业务逻辑验证失败
-
-```
-POST /api/users
-请求体：{"email": "invalid-email"}
-响应：422 Unprocessable Entity
-{
-  "error": {
-    "code": "VALIDATION_ERROR",
-    "message": "邮箱格式不正确"
-  }
-}
-```
+| 状态码 | 描述 | 使用场景 |
+|--------|------|----------|
+| 400 Bad Request | 请求格式错误 | 参数验证失败 |
+| 401 Unauthorized | 未认证 | Token 无效或过期 |
+| 403 Forbidden | 无权限 | 资源访问被拒绝 |
+| 404 Not Found | 资源不存在 | 资源未找到 |
+| 409 Conflict | 资源冲突 | 重复创建 |
+| 422 Unprocessable Entity | 语义错误 | 业务逻辑验证失败 |
 
 ### 3.3 服务器错误状态码
 
-#### 500 Internal Server Error
-- 服务器内部错误
-- 未预期的错误
+| 状态码 | 描述 | 使用场景 |
+|--------|------|----------|
+| 500 Internal Server Error | 服务器内部错误 | 未预期的错误 |
+| 503 Service Unavailable | 服务暂时不可用 | 维护或过载 |
 
-```
-GET /api/users
-响应：500 Internal Server Error
-{
-  "error": {
-    "code": "INTERNAL_ERROR",
-    "message": "服务器内部错误"
-  }
-}
-```
-
-#### 503 Service Unavailable
-- 服务暂时不可用
-- 维护或过载
-
-```
-GET /api/users
-响应：503 Service Unavailable
-{
-  "error": {
-    "code": "SERVICE_UNAVAILABLE",
-    "message": "服务暂时不可用，请稍后重试"
-  }
-}
-```
+---
 
 ## 4. 版本控制
 
@@ -445,6 +310,8 @@ X-API-Deprecated: true
 X-API-Sunset: 2026-12-31
 X-API-Alternative: /api/v3/users
 ```
+
+---
 
 ## 5. 认证和授权
 
@@ -478,9 +345,11 @@ GET /api/users/me
     "name": "John Doe",
     "roles": ["user", "admin"],
     "permissions": ["users:read", "users:write", "users:delete"]
-    }
+  }
 }
 ```
+
+---
 
 ## 6. 限流和节流
 
@@ -508,6 +377,8 @@ X-RateLimit-Reset: 1678368000
   }
 }
 ```
+
+---
 
 ## 7. API 文档
 
@@ -567,6 +438,8 @@ components:
           type: string
 ```
 
+---
+
 ## 8. API 安全
 
 ### 8.1 安全措施
@@ -594,6 +467,8 @@ GET /api/users/me
   }
 }
 ```
+
+---
 
 ## 9. API 测试
 
@@ -625,6 +500,8 @@ describe('User API', () => {
   });
 });
 ```
+
+---
 
 ## 10. API 监控
 
