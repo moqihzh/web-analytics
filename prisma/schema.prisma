@@ -1,0 +1,122 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  username  String   @unique
+  avatar    String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  websites Website[]
+
+  @@map("users")
+}
+
+model Website {
+  id           String   @id @default(uuid())
+  userId       String   @map("user_id")
+  name         String
+  domain       String
+  trackingCode String   @unique @map("tracking_code")
+  description  String?
+  status       String   @default("active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  visitors     SiteVisitor[]
+  pageViewLogs PageViewLog[]
+  sessions     Session[]
+
+  @@index([userId])
+  @@index([trackingCode])
+  @@map("websites")
+}
+
+model SiteVisitor {
+  id            String   @id @default(uuid())
+  siteId        String   @map("site_id")
+  visitorId     String   @map("visitor_id")
+  firstVisit    DateTime @default(now()) @map("first_visit")
+  lastVisit     DateTime @default(now()) @map("last_visit")
+  totalVisits   Int      @default(1) @map("total_visits")
+  totalPageviews Int     @default(1) @map("total_pageviews")
+
+  website      Website       @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  pageViewLogs PageViewLog[]
+  sessions     Session[]
+
+  @@unique([siteId, visitorId])
+  @@index([siteId])
+  @@index([visitorId])
+  @@map("site_visitors")
+}
+
+model PageViewLog {
+  id              String   @id @default(uuid())
+  siteId          String   @map("site_id")
+  visitorId       String?  @map("visitor_id")
+  sessionId       String?  @map("session_id")
+  url             String
+  path            String
+  title           String?
+  referrer        String?
+  referrerDomain  String?  @map("referrer_domain")
+  userAgent       String?  @map("user_agent")
+  ipAddress       String?  @map("ip_address")
+  deviceType      String?  @map("device_type")
+  os              String?
+  browser         String?
+  browserVersion  String?  @map("browser_version")
+  country         String?
+  province        String?
+  city            String?
+  visitTime       DateTime @default(now()) @map("visit_time")
+  duration        Int?
+  isBounce        Boolean  @default(false) @map("is_bounce")
+
+  website       Website      @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  siteVisitor   SiteVisitor? @relation(fields: [visitorId], references: [id])
+
+  @@index([siteId])
+  @@index([visitorId])
+  @@index([visitTime])
+  @@index([siteId, visitTime])
+  @@map("page_view_logs")
+}
+
+model Session {
+  id         String    @id @default(uuid())
+  siteId     String    @map("site_id")
+  visitorId  String    @map("visitor_id")
+  sessionId  String    @map("session_id")
+  startTime  DateTime  @default(now()) @map("start_time")
+  endTime    DateTime? @map("end_time")
+  pageviews  Int       @default(0)
+  duration   Int?
+  isBounce   Boolean   @default(true) @map("is_bounce")
+  entryPage  String?   @map("entry_page")
+  exitPage   String?   @map("exit_page")
+  referrer   String?
+  source     String?
+  medium     String?
+  campaign   String?
+
+  website     Website     @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  siteVisitor SiteVisitor @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+
+  @@unique([siteId, sessionId])
+  @@index([siteId])
+  @@index([visitorId])
+  @@index([startTime])
+  @@map("sessions")
+}
